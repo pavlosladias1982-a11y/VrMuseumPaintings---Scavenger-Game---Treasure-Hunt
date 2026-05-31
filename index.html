@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<title>VR Έκθεση Κλασικών Αριστουργημάτων</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#12060c;font-family:Arial,Helvetica,sans-serif}
+#overlay{position:fixed;inset:0;pointer-events:none;z-index:10}
+.panel{position:absolute;left:50%;transform:translateX(-50%);background:rgba(18,6,12,.78);color:#f7efe8;border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 18px;max-width:min(92vw,720px);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+#topInfo{top:12px;font-size:14px;line-height:1.4}
+#controls{bottom:18px;display:flex;gap:10px;align-items:center;pointer-events:auto}
+button{border:none;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:700;cursor:pointer;background:#f3e2d2;color:#3f0e1f}
+button.secondary{background:#7f243f;color:#fff}
+@media (max-width:700px){#controls{width:calc(100vw - 24px);justify-content:center;flex-wrap:wrap}button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div id="topInfo" class="panel">
+    <div><strong>VR Έκθεση Κλασικών Αριστουργημάτων</strong></div>
+    <div>Όλοι οι πίνακες τοποθετήθηκαν σε μία μεγαλύτερη αίθουσα, με αραιή διάταξη και τίτλους σε μία γραμμή κάτω από κάθε έργο.</div>
+  </div>
+  <div id="controls" class="panel">
+    <button id="enterVrBtn">ENTER VR</button>
+    <button id="centerBtn" class="secondary">Κεντρική Αίθουσα</button>
+  </div>
+</div>
+
+<a-scene renderer="antialias:true; colorManagement:true" vr-mode-ui="enabled:true" loading-screen="dotsColor:#ffffff; backgroundColor:#12060c" device-orientation-permission-ui="enabled:true">
+  <a-assets timeout="30000">
+    <img id="floorCarpet" crossorigin="anonymous" src="assets/floor_carpet.jpg">
+    <img id="logoPoster" crossorigin="anonymous" src="assets/logo2_poster.jpg">
+    <img id="p1" crossorigin="anonymous" src="assets/p1.jpg">
+    <img id="p2" crossorigin="anonymous" src="assets/p2.jpg">
+    <img id="p3" crossorigin="anonymous" src="assets/p3.jpg">
+    <img id="p4" crossorigin="anonymous" src="assets/p4.jpg">
+    <img id="p5" crossorigin="anonymous" src="assets/p5.jpg">
+    <img id="p6" crossorigin="anonymous" src="assets/p6.jpg">
+    <img id="p7" crossorigin="anonymous" src="assets/p7.jpg">
+    <img id="p8" crossorigin="anonymous" src="assets/p8.jpg">
+    <img id="p9" crossorigin="anonymous" src="assets/p9.jpg">
+    <img id="p10" crossorigin="anonymous" src="assets/p10.jpg">
+    <img id="p11" crossorigin="anonymous" src="assets/p11.jpg">
+    <img id="p12" crossorigin="anonymous" src="assets/p12.jpg">
+    <img id="p13" crossorigin="anonymous" src="assets/p13.jpg">
+    <img id="p14" crossorigin="anonymous" src="assets/p14.jpg">
+    <img id="p15" crossorigin="anonymous" src="assets/p15.jpg">
+    <img id="p16" crossorigin="anonymous" src="assets/p16.jpg">
+    <img id="p17" crossorigin="anonymous" src="assets/p17.jpg">
+    <img id="p18" crossorigin="anonymous" src="assets/p18.jpg">
+    <img id="p19" crossorigin="anonymous" src="assets/p19.jpg">
+    <img id="p20" crossorigin="anonymous" src="assets/p20.jpg">
+    <img id="p21" crossorigin="anonymous" src="assets/p21.jpg">
+    <img id="p22" crossorigin="anonymous" src="assets/p22.jpg">
+    <img id="p23" crossorigin="anonymous" src="assets/p23.jpg">
+    <img id="p24" crossorigin="anonymous" src="assets/p24.jpg">
+    <img id="p25" crossorigin="anonymous" src="assets/p25.jpg">
+  </a-assets>
+
+  <a-entity id="rig" position="0 1.6 0">
+    <a-camera wasd-controls-enabled="false" look-controls="pointerLockEnabled:false">
+      <a-cursor fuse="true" fuse-timeout="2000" raycaster="objects: .clickable"
+        geometry="primitive:ring; radiusInner:0.012; radiusOuter:0.02"
+        material="color:#fff; shader:flat; opacity:0.95" position="0 0 -1"></a-cursor>
+    </a-camera>
+  </a-entity>
+
+  <a-entity light="type:ambient; color:#ffe9d5; intensity:1.0"></a-entity>
+  <a-entity light="type:point; color:#fff2dc; intensity:0.95; distance:56" position="0 5.8 0"></a-entity>
+
+  <a-entity id="museum"></a-entity>
+  <a-entity id="paintings"></a-entity>
+  <a-entity id="hotspots"></a-entity>
+</a-scene>
+
+<script>
+const museum=document.getElementById('museum'),paintings=document.getElementById('paintings'),hotspots=document.getElementById('hotspots'),rig=document.getElementById('rig'),scene=document.querySelector('a-scene');
+document.getElementById('enterVrBtn').onclick=()=>scene.enterVR&&scene.enterVR();
+document.getElementById('centerBtn').onclick=()=>rig.setAttribute('position','0 1.6 0');
+scene.addEventListener('click',e=>{const x=e.detail&&e.detail.intersectedEl;if(!x||!x.classList.contains('clickable'))return;const t=x.getAttribute('data-target');if(t)rig.setAttribute('position',t);});
+
+const frameColor='#6d4b2f',innerFrame='#a67b48',wallTop='#2a0010',wallBottom='#7b0f28',floorColor='#2d1a12',ceilColor='#ecd5b7';
+const roomW=34.0, roomD=28.0, wallHBottom=3.9, wallHTop=2.3, ceilingY=6.4;
+const works=[{"id": "p1", "title": "Μόνα Λίζα", "wall": "left", "w": 1.873, "h": 2.8, "y": 2.45, "x": -17.0, "z": 10.963, "rot": "0 90 0", "camx": -14.6, "camz": 10.963}, {"id": "p2", "title": "Η Έναστρη Νύχτα", "wall": "back", "w": 3.284, "h": 2.6, "y": 2.35, "x": -2.889, "z": 14.0, "rot": "0 180 0", "camx": -2.889, "camz": 11.5}, {"id": "p3", "title": "Η Κραυγή", "wall": "left", "w": 2.214, "h": 2.8, "y": 2.45, "x": -17.0, "z": 4.953, "rot": "0 90 0", "camx": -14.6, "camz": 4.953}, {"id": "p4", "title": "Γκουέρνικα", "wall": "front", "w": 4.611, "h": 2.1, "y": 2.1, "x": -12.695, "z": -14.0, "rot": "0 0 0", "camx": -12.695, "camz": -11.5}, {"id": "p5", "title": "Η Γέννηση της Αφροδίτης", "wall": "front", "w": 3.343, "h": 2.1, "y": 2.1, "x": -8.018, "z": -14.0, "rot": "0 0 0", "camx": -8.018, "camz": -11.5}, {"id": "p6", "title": "Το Κορίτσι με το Μαργαριταρένιο Σκουλαρίκι", "wall": "left", "w": 2.367, "h": 2.8, "y": 2.45, "x": -17.0, "z": 8.043, "rot": "0 90 0", "camx": -14.6, "camz": 8.043}, {"id": "p7", "title": "Η Εμμονή της Μνήμης", "wall": "right", "w": 2.8, "h": 2.8, "y": 2.45, "x": 17.0, "z": -10.5, "rot": "0 -90 0", "camx": 14.6, "camz": -10.5}, {"id": "p8", "title": "Ο Μυστικός Δείπνος", "wall": "front", "w": 3.862, "h": 2.1, "y": 2.1, "x": -3.715, "z": -14.0, "rot": "0 0 0", "camx": -3.715, "camz": -11.5}, {"id": "p9", "title": "Η Σχεδία της Μέδουσας", "wall": "front", "w": 3.106, "h": 2.1, "y": 2.1, "x": 0.469, "z": -14.0, "rot": "0 0 0", "camx": 0.469, "camz": -11.5}, {"id": "p10", "title": "Η Ελευθερία οδηγεί τον Λαό", "wall": "back", "w": 3.284, "h": 2.6, "y": 2.35, "x": 13.258, "z": 14.0, "rot": "0 180 0", "camx": 13.258, "camz": 11.5}, {"id": "p11", "title": "Τα Ηλιοτρόπια", "wall": "left", "w": 2.201, "h": 2.8, "y": 2.45, "x": -17.0, "z": 1.945, "rot": "0 90 0", "camx": -14.6, "camz": 1.945}, {"id": "p12", "title": "Οι Δεσποινίδες της Αβινιόν", "wall": "right", "w": 2.651, "h": 2.8, "y": 2.45, "x": 17.0, "z": 7.388, "rot": "0 -90 0", "camx": 14.6, "camz": 7.388}, {"id": "p13", "title": "Η Νυχτερινή Περίπολος", "wall": "back", "w": 3.196, "h": 2.6, "y": 2.35, "x": 1.151, "z": 14.0, "rot": "0 180 0", "camx": 1.151, "camz": 11.5}, {"id": "p14", "title": "Ο Κήπος των Επίγειων Απολαύσεων", "wall": "front", "w": 3.689, "h": 2.1, "y": 2.1, "x": 8.482, "z": -14.0, "rot": "0 0 0", "camx": 8.482, "camz": -11.5}, {"id": "p15", "title": "Οι Νούφαροι", "wall": "back", "w": 2.769, "h": 2.6, "y": 2.35, "x": 9.431, "z": 14.0, "rot": "0 180 0", "camx": 9.431, "camz": 11.5}, {"id": "p16", "title": "Η Δημιουργία του Αδάμ", "wall": "front", "w": 3.146, "h": 2.1, "y": 2.1, "x": 12.6, "z": -14.0, "rot": "0 0 0", "camx": 12.6, "camz": -11.5}, {"id": "p17", "title": "Το Φιλί", "wall": "right", "w": 2.738, "h": 2.8, "y": 2.45, "x": 17.0, "z": -2.459, "rot": "0 -90 0", "camx": 14.6, "camz": -2.459}, {"id": "p18", "title": "Οι Πατατοφάγοι", "wall": "right", "w": 3.672, "h": 2.8, "y": 2.45, "x": 17.0, "z": -6.464, "rot": "0 -90 0", "camx": 14.6, "camz": -6.464}, {"id": "p19", "title": "Η Σχολή των Αθηνών", "wall": "front", "w": 3.215, "h": 2.1, "y": 2.1, "x": 4.33, "z": -14.0, "rot": "0 0 0", "camx": 4.33, "camz": -11.5}, {"id": "p20", "title": "Η Αφροδίτη του Ουρμπίνο", "wall": "back", "w": 3.698, "h": 2.6, "y": 2.35, "x": 5.398, "z": 14.0, "rot": "0 180 0", "camx": 5.398, "camz": 11.5}, {"id": "p21", "title": "Las Meninas", "wall": "right", "w": 2.433, "h": 2.8, "y": 2.45, "x": 17.0, "z": 4.046, "rot": "0 -90 0", "camx": 14.6, "camz": 4.046}, {"id": "p22", "title": "Ο Περιπλανώμενος πάνω από τη Θάλασσα της Ομίχλης", "wall": "left", "w": 2.198, "h": 2.8, "y": 2.45, "x": -17.0, "z": -3.997, "rot": "0 90 0", "camx": -14.6, "camz": -3.997}, {"id": "p23", "title": "American Gothic", "wall": "right", "w": 2.32, "h": 2.8, "y": 2.45, "x": 17.0, "z": 0.87, "rot": "0 -90 0", "camx": 14.6, "camz": 0.87}, {"id": "p24", "title": "Impression, Sunrise", "wall": "back", "w": 3.353, "h": 2.6, "y": 2.35, "x": -7.007, "z": 14.0, "rot": "0 180 0", "camx": -7.007, "camz": 11.5}, {"id": "p25", "title": "Η Κυρία με την Ερμίνα", "wall": "left", "w": 2.142, "h": 2.8, "y": 2.45, "x": -17.0, "z": -1.027, "rot": "0 90 0", "camx": -14.6, "camz": -1.027}];
+
+function el(tag,attrs){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n;}
+function wall(x,y,z,rot,w,h,color){museum.appendChild(el('a-plane',{position:`${x} ${y} ${z}`,rotation:rot,width:String(w),height:String(h),color:color}));}
+function addRoom(title){
+  wall(0,1.35,-roomD/2-0.46,'0 0 0',roomW,wallHBottom,wallBottom); wall(0,4.45,-roomD/2-0.47,'0 0 0',roomW,wallHTop,wallTop);
+  wall(0,1.35,roomD/2+0.46,'0 180 0',roomW,wallHBottom,wallBottom); wall(0,4.45,roomD/2+0.47,'0 180 0',roomW,wallHTop,wallTop);
+  wall(-roomW/2-0.46,1.35,0,'0 90 0',roomD,wallHBottom,wallBottom); wall(-roomW/2-0.47,4.45,0,'0 90 0',roomD,wallHTop,wallTop);
+  wall(roomW/2+0.46,1.35,0,'0 -90 0',roomD,wallHBottom,wallBottom); wall(roomW/2+0.47,4.45,0,'0 -90 0',roomD,wallHTop,wallTop);
+  const floor = el('a-plane',{position:`0 0.01 0`,rotation:'-90 0 0',width:String(roomW),height:String(roomD)});
+  floor.setAttribute('material','src:#floorCarpet; repeat: 8 7; shader: flat; side: double');
+  museum.appendChild(floor);
+  museum.appendChild(el('a-plane',{position:`0 ${ceilingY} 0`,rotation:'90 0 0',width:String(roomW),height:String(roomD),color:ceilColor}));
+}
+
+function makeSingleLineLabelDataUrl(text){
+  const canvas = document.createElement('canvas');
+  canvas.width = 1600;
+  canvas.height = 180;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  let size = 52;
+  do {
+    ctx.font = `bold ${size}px Arial`;
+    if (ctx.measureText(text).width <= canvas.width - 60 || size <= 22) break;
+    size -= 2;
+  } while (size > 22);
+  ctx.fillStyle = '#f2e2d2';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `bold ${size}px Arial`;
+  ctx.fillText(text, canvas.width/2, canvas.height/2 + 2);
+  return canvas.toDataURL('image/png');
+}
+
+function addLabelPlane(text, position, rotation, planeWidth){
+  const label = el('a-plane', {
+    position: position,
+    rotation: rotation,
+    width: String(planeWidth),
+    height: '0.52',
+    material: 'transparent: true; side: double; shader: flat'
+  });
+  label.setAttribute('src', makeSingleLineLabelDataUrl(text));
+  paintings.appendChild(label);
+}
+
+function addLogoPoster(){
+  // Poster on the upper back wall, centered, without covering any painting.
+  const frameW = 4.35, frameH = 2.55;
+  paintings.appendChild(el('a-box',{position:'0 4.55 13.98',rotation:'0 180 0',width:String(frameW+0.12),height:String(frameH+0.12),depth:'0.07',color:frameColor}));
+  paintings.appendChild(el('a-box',{position:'0 4.55 13.965',rotation:'0 180 0',width:String(frameW+0.03),height:String(frameH+0.03),depth:'0.04',color:innerFrame}));
+  const poster = document.createElement('a-image');
+  poster.setAttribute('src','#logoPoster');
+  poster.setAttribute('position','0 4.55 13.93');
+  poster.setAttribute('rotation','0 180 0');
+  poster.setAttribute('width', String(frameW));
+  poster.setAttribute('height', String(frameH));
+  poster.setAttribute('crossorigin','anonymous');
+  paintings.appendChild(poster);
+}
+
+function addTeleportRing(x,z, targetX=x, targetZ=z, color='#f3ddbe'){
+  hotspots.appendChild(el('a-ring',{class:'clickable',position:`${x} 0.03 ${z}`,rotation:'-90 0 0',radiusInner:'0.055',radiusOuter:'0.09',material:`color:${color}; opacity:0.95; shader:flat`,'data-target':`${targetX} 1.6 ${targetZ}`}));
+}
+
+function addPainting(work){
+  const x=work.x,z=work.z,depthOffset=work.wall==='front'?0.04:work.wall==='back'?-0.04:0,sideOffset=work.wall==='left'?0.04:work.wall==='right'?-0.04:0;
+  paintings.appendChild(el('a-box',{position:`${x+sideOffset} ${work.y} ${z+depthOffset}`,rotation:work.rot,width:String(work.w+0.16),height:String(work.h+0.16),depth:'0.08',color:frameColor}));
+  paintings.appendChild(el('a-box',{position:`${x+sideOffset*1.05} ${work.y} ${z+depthOffset*1.05}`,rotation:work.rot,width:String(work.w+0.05),height:String(work.h+0.05),depth:'0.045',color:innerFrame}));
+  const img = document.createElement('a-image');
+  img.setAttribute('src', '#'+work.id);
+  img.setAttribute('position', `${x+sideOffset*2.1} ${work.y} ${z+depthOffset*2.1}`);
+  img.setAttribute('rotation', work.rot);
+  img.setAttribute('width', String(work.w));
+  img.setAttribute('height', String(work.h));
+  img.setAttribute('crossorigin', 'anonymous');
+  paintings.appendChild(img);
+
+  let labelW = Math.max(2.3, Math.min(work.w + 1.05, 4.9));
+  let lp=`${x} ${work.y-work.h/2-0.34} ${z+depthOffset*3.1}`;
+  if(work.wall==='back') lp=`${x} ${work.y-work.h/2-0.34} ${z-0.07}`;
+  if(work.wall==='left') lp=`${x+0.11} ${work.y-work.h/2-0.34} ${z}`;
+  if(work.wall==='right') lp=`${x-0.11} ${work.y-work.h/2-0.34} ${z}`;
+  addLabelPlane(work.title, lp, work.rot, labelW);
+
+  let lx=x,ly=work.y+work.h/2+0.62,lz=z+0.55;
+  if(work.wall==='back') lz=z-0.55;
+  if(work.wall==='left'){lx=x+0.55;lz=z;}
+  if(work.wall==='right'){lx=x-0.55;lz=z;}
+  paintings.appendChild(el('a-entity',{light:'type: spot; color: #ffe8c5; intensity: 1.55; angle: 32; penumbra: 0.45; decay: 1; distance: 13',position:`${lx} ${ly} ${lz}`,rotation:work.rot}));
+
+  // Three parallel rows of teleport circles near every painting.
+  if(work.wall==='front'){
+    addTeleportRing(x,z+2.0, x, z+2.0);
+    addTeleportRing(x,z+4.5, x, z+4.5, '#f0d2a8');
+    addTeleportRing(x,z+7.0, x, z+7.0, '#e9c791');
+  }
+  if(work.wall==='back'){
+    addTeleportRing(x,z-2.0, x, z-2.0);
+    addTeleportRing(x,z-4.5, x, z-4.5, '#f0d2a8');
+    addTeleportRing(x,z-7.0, x, z-7.0, '#e9c791');
+  }
+  if(work.wall==='left'){
+    addTeleportRing(x+2.0,z, x+2.0, z);
+    addTeleportRing(x+4.5,z, x+4.5, z, '#f0d2a8');
+    addTeleportRing(x+7.0,z, x+7.0, z, '#e9c791');
+  }
+  if(work.wall==='right'){
+    addTeleportRing(x-2.0,z, x-2.0, z);
+    addTeleportRing(x-4.5,z, x-4.5, z, '#f0d2a8');
+    addTeleportRing(x-7.0,z, x-7.0, z, '#e9c791');
+  }
+}
+
+function addCentralTeleportSpots(){
+  const centers = [
+    [-5, 0], [0, 0], [5, 0],
+    [-2.5, 4.5], [2.5, 4.5], [0, -4.5]
+  ];
+  centers.forEach(([x,z]) => addTeleportRing(x,z,x,z,'#dcb777'));
+}
+
+addRoom('Αίθουσα — Κλασικά Αριστουργήματα');
+works.forEach(addPainting);
+addLogoPoster();
+addCentralTeleportSpots();
+</script>
+</body>
+</html>
